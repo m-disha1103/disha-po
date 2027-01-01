@@ -1,4 +1,9 @@
 
+"use client";
+
+import { useState } from "react";
+import type { MouseEvent } from "react";
+
 const skillGroups = [
   {
     title: "Programming & Core",
@@ -87,33 +92,99 @@ const projects = [
       "A chatbot that uses NLP-based intent classification to understand user queries and provide relevant responses.",
     technologies: ["Python", "FastAPI", "NLP", "TF-IDF", "Logistic Regression"],
     type: "Academic Project",
-    github:
-      "https://github.com/m-disha1103/AI-Based-Customer-Service-Chatbot",
+    github: "https://github.com/m-disha1103/AI-Based-Customer-Service-Chatbot",
     demo: "",
   },
 ];
 
+function handleMagneticMove(e: MouseEvent<HTMLAnchorElement>) {
+  if (window.matchMedia("(hover: none)").matches) return;
+
+  const button = e.currentTarget;
+  const rect = button.getBoundingClientRect();
+  const x = e.clientX - (rect.left + rect.width / 2);
+  const y = e.clientY - (rect.top + rect.height / 2);
+
+  button.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+}
+
+function resetMagnetic(e: MouseEvent<HTMLAnchorElement>) {
+  e.currentTarget.style.transform = "";
+}
+
+function handleCardTilt(e: MouseEvent<HTMLElement>) {
+  if (window.matchMedia("(hover: none)").matches) return;
+
+  const card = e.currentTarget;
+  const rect = card.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  const rotateX = (y / rect.height - 0.5) * -8;
+  const rotateY = (x / rect.width - 0.5) * 8;
+
+  card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+}
+
+function resetCardTilt(e: MouseEvent<HTMLElement>) {
+  e.currentTarget.style.transform = "";
+}
+
 export default function Home() {
+  const [activeTab, setActiveTab] = useState("home");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredProjects = projects.filter((project) => {
+    const searchableText = [
+      project.title,
+      project.category,
+      project.description,
+      project.type,
+      ...project.technologies,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(searchTerm.trim().toLowerCase());
+  });
+
   return (
     <main>
+      {/* NAVBAR */}
       <nav className="navbar">
-        <a href="#" className="logo">
+        <a href="#home" className="logo">
           disha<span>.</span>dev ♡
         </a>
 
         <div className="nav-links">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#skills">Skills</a>
-          <a href="#projects">Projects</a>
-          <a href="#contact">Contact</a>
+          {["Home", "About", "Skills", "Projects", "Contact"].map((item) => {
+            const section = item.toLowerCase();
+
+            return (
+              <a
+                key={section}
+                href={`#${section}`}
+                className={activeTab === section ? "active" : ""}
+                onClick={() => setActiveTab(section)}
+              >
+                {item}
+              </a>
+            );
+          })}
         </div>
 
-        <a href="#contact" className="nav-button">
+        <a
+          href="#contact"
+          className="nav-button magnetic-button"
+          onMouseMove={handleMagneticMove}
+          onMouseLeave={resetMagnetic}
+        >
           Let's Connect ↗
         </a>
       </nav>
 
+      {/* HERO SECTION */}
       <section className="hero" id="home">
         <div className="hero-content">
           <div className="availability">
@@ -124,8 +195,7 @@ export default function Home() {
           <p className="eyebrow">HELLO THERE! I'M</p>
 
           <h1>
-            Disha
-            <span className="name-accent"> Malviya.</span>
+            Disha<span className="name-accent"> Malviya.</span>
           </h1>
 
           <h2>
@@ -135,9 +205,9 @@ export default function Home() {
           </h2>
 
           <p className="hero-description">
-            A curious developer who loves turning ideas into
-            meaningful digital experiences. Exploring the world
-            of technology, one project at a time.
+            A curious developer who loves turning ideas into meaningful digital
+            experiences. Exploring the world of technology, one project at a
+            time.
           </p>
 
           <div className="hero-actions">
@@ -155,38 +225,19 @@ export default function Home() {
           </div>
         </div>
 
+        {/* MY LITTLE CORNER */}
         <div className="hero-art">
-          <div className="decor decor-one">✿</div>
-          <div className="decor decor-two">✧</div>
-          <div className="decor decor-three">♡</div>
-
-          <div className="profile-card">
-            <div className="card-top">
-              <span>MY LITTLE CORNER</span>
-              <span>✿ 01</span>
-            </div>
-
-            <div className="illustration">
-              <div className="sun"></div>
-              <div className="plant">🌷</div>
-              <div className="laptop">💻</div>
-            </div>
-
-            <h3>Creating & Learning</h3>
-            <p>Code, creativity & a little bit of magic.</p>
-
-            <div className="card-bottom">
-              <span>Made with ♡ by Disha</span>
-              <span>2026</span>
-            </div>
-          </div>
-
-          <div className="floating-note">
-            <span>✦</span> Always learning!
+          <div className="my-little-corner-art">
+            <img
+              src="/images/my-little-corner.png"
+              alt="A Little Space to Create - pastel illustration of Disha working at her laptop."
+              className="corner-illustration"
+            />
           </div>
         </div>
       </section>
 
+      {/* INTRO STRIP */}
       <section className="intro-strip">
         <p>DESIGNING IDEAS</p>
         <span>✿</span>
@@ -196,6 +247,7 @@ export default function Home() {
         <span>✿</span>
       </section>
 
+      {/* ABOUT SECTION */}
       <section className="about-section" id="about">
         <div className="about-heading">
           <p className="eyebrow">GET TO KNOW ME ✿</p>
@@ -221,23 +273,20 @@ export default function Home() {
             <h3>Hello, I'm Disha! 🌷</h3>
 
             <p>
-              I'm a final-year B.Tech student specializing in
-              Artificial Intelligence and Machine Learning.
-              I enjoy exploring technology and turning ideas
-              into practical projects.
+              I'm a final-year B.Tech student specializing in Artificial
+              Intelligence and Machine Learning. I enjoy exploring technology
+              and turning ideas into practical projects.
             </p>
 
             <p>
-              My interests include software development,
-              machine learning and Generative AI. I love
-              learning new things and improving my skills
+              My interests include software development, machine learning and
+              Generative AI. I love learning new things and improving my skills
               through hands-on projects.
             </p>
 
             <p>
-              I'm currently looking forward to opportunities
-              where I can learn, contribute and grow as a
-              software developer.
+              I'm currently looking forward to opportunities where I can learn,
+              contribute and grow as a software developer.
             </p>
 
             <div className="about-tags">
@@ -249,6 +298,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SKILLS SECTION */}
       <section className="skills-section" id="skills">
         <div className="skills-heading">
           <p className="eyebrow">WHAT I WORK WITH ✿</p>
@@ -256,7 +306,8 @@ export default function Home() {
             My Technical <span>Toolkit.</span>
           </h2>
           <p>
-            Technologies and tools I've explored through my learning and projects.
+            Technologies and tools I've explored through my learning and
+            projects.
           </p>
         </div>
 
@@ -276,6 +327,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* PROJECTS SECTION */}
       <section className="projects-section" id="projects">
         <div className="projects-heading">
           <p className="eyebrow">MY RECENT WORK ✿</p>
@@ -283,66 +335,115 @@ export default function Home() {
             Projects I've <span>worked on.</span>
           </h2>
           <p>
-            A collection of projects built while learning,
-            experimenting and exploring technology.
+            A collection of projects built while learning, experimenting and
+            exploring technology.
           </p>
+
+          {/* EXPANDABLE PROJECT SEARCH */}
+          <div className={`project-search ${searchOpen ? "expanded" : ""}`}>
+            <button
+              type="button"
+              className="search-toggle"
+              aria-label={searchOpen ? "Close project search" : "Search projects"}
+              aria-expanded={searchOpen}
+              onClick={() => {
+                setSearchOpen(!searchOpen);
+                if (searchOpen) setSearchTerm("");
+              }}
+            >
+              <span>{searchOpen ? "×" : "⌕"}</span>
+            </button>
+
+            {searchOpen && (
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search projects or technologies..."
+                aria-label="Search projects or technologies"
+                autoFocus
+              />
+            )}
+          </div>
+
+          {searchOpen && (
+            <p className="search-hint">
+              Try Python, NLP, FastAPI, or a project name ✿
+            </p>
+          )}
         </div>
 
         <div className="projects-grid">
-          {projects.map((project) => (
-            <article className="project-card" key={project.number}>
-              <div className="project-card-top">
-                <span>{project.number}</span>
-                <span>✧</span>
-              </div>
+          {filteredProjects.length > 0 ? (
+            filteredProjects.map((project) => (
+              <article
+                className="project-card"
+                key={project.number}
+                onMouseMove={handleCardTilt}
+                onMouseLeave={resetCardTilt}
+              >
+                <div className="project-card-top">
+                  <span>{project.number}</span>
+                  <span>✧</span>
+                </div>
 
-              <p className="project-category">{project.category}</p>
+                <p className="project-category">{project.category}</p>
+                <h3>{project.title}</h3>
 
-              <h3>{project.title}</h3>
+                <p className="project-description">{project.description}</p>
 
-              <p className="project-description">
-                {project.description}
-              </p>
+                <div className="project-tags">
+                  {project.technologies.map((tech) => (
+                    <span key={tech}>{tech}</span>
+                  ))}
+                </div>
 
-              <div className="project-tags">
-                {project.technologies.map((tech) => (
-                  <span key={tech}>{tech}</span>
-                ))}
-              </div>
+                <div className="project-type">{project.type}</div>
 
-              <div className="project-type">{project.type}</div>
-
-              <div className="project-links">
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-link github-link"
-                >
-                  GitHub ↗
-                </a>
-
-                {project.demo ? (
+                <div className="project-links">
                   <a
-                    href={project.demo}
+                    href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="project-link demo-link"
+                    className="project-link github-link"
                   >
-                    Live Demo ↗
+                    GitHub ↗
                   </a>
-                ) : (
-                  <span className="project-link unavailable-link">
-                    Demo unavailable
-                  </span>
-                )}
-              </div>
-            </article>
-          ))}
+
+                  {project.demo ? (
+                    <a
+                      href={project.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-link demo-link"
+                    >
+                      Live Demo ↗
+                    </a>
+                  ) : (
+                    <span className="project-link unavailable-link">
+                      Demo unavailable
+                    </span>
+                  )}
+                </div>
+              </article>
+            ))
+          ) : (
+            <div className="no-projects">
+              <span>🌷</span>
+              <h3>No projects found!</h3>
+              <p>Try another project name or technology.</p>
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+              >
+                Clear search
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
-      
+      {/* CONTACT SECTION */}
       <section className="contact-section" id="contact">
         <div className="contact-content">
           <p className="eyebrow">LET'S CONNECT ✿</p>
@@ -352,14 +453,11 @@ export default function Home() {
           </h2>
 
           <p className="contact-description">
-            I'm always happy to connect, explore opportunities
-            and learn from new experiences. Feel free to reach out!
+            I'm always happy to connect, explore opportunities and learn from
+            new experiences. Feel free to reach out!
           </p>
 
-          <a
-            href="mailto:disham492@gmail.com"
-            className="contact-email"
-          >
+          <a href="mailto:disham492@gmail.com" className="contact-email">
             Get in Touch ↗
           </a>
 
@@ -382,9 +480,9 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <footer>
-        Made with ♡ by Disha · 2026
-      </footer>
+
+      {/* FOOTER */}
+      <footer>Made with ♡ by Disha · 2026</footer>
     </main>
   );
 }
